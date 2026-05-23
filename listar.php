@@ -1,46 +1,21 @@
 <?php
-// ============================================
-//  listar.php — Consulta todos los productos
-// ============================================
-
 require_once 'conexion.php';
 
-function listarProductos(): array {
-    $pdo = getConexion();
+$sql = "SELECT * FROM productos ORDER BY id DESC";
+$resultado = mysqli_query($conexion, $sql);
 
-    $sql = "SELECT id, nombre, descripcion, precio, stock, created_at
-            FROM productos
-            ORDER BY id DESC";
-
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute();
-
-    return $stmt->fetchAll();
+function listarProductos() {
+    global $resultado;
+    return $resultado;
 }
 
-function buscarProductoPorId(int $id): array|false {
-    $pdo = getConexion();
-
-    $sql = "SELECT id, nombre, descripcion, precio, stock
-            FROM productos
-            WHERE id = :id
-            LIMIT 1";
-
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([':id' => $id]);
-
-    return $stmt->fetch();
+function eliminarProducto($id) {
+    global $conexion;
+    mysqli_query($conexion, "DELETE FROM productos WHERE id = $id");
+    header("Location: index.php");
 }
 
-// Si se llama directamente como API devuelve JSON
-if (basename(__FILE__) === basename($_SERVER['PHP_SELF'])) {
-    header('Content-Type: application/json; charset=utf-8');
-
-    if (isset($_GET['id'])) {
-        $producto = buscarProductoPorId((int) $_GET['id']);
-        echo json_encode($producto ?: ['error' => 'Producto no encontrado']);
-    } else {
-        $productos = listarProductos();
-        echo json_encode($productos);
-    }
+if (isset($_GET['eliminar'])) {
+    eliminarProducto($_GET['eliminar']);
 }
+?>
